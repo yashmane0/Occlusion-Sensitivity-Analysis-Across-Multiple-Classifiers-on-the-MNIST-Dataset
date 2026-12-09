@@ -46,11 +46,14 @@ The models evaluated in this study include:
 
 For each model, we compute **occlusion sensitivity maps**, which measure how the predicted class probability drops when a small region of the image is masked. These heatmaps highlight influential areas in the image.
 
-Because Naive Bayes has an analytical log-likelihood structure, we also compute **per-pixel log-probability contributions** using a custom `nb_pixel_contrib()` function. This provides a **model-faithful** explanation not dependent on perturbations. For the CNN, we additionally use **Grad-CAM** to contrast gradient-based saliency with occlusion-based explanations.
+Because Naive Bayes has an analytical log-likelihood structure, we also compute **per-pixel log-probability contributions** using a custom `nb_pixel_contrib()` function. This provides a **model-faithful** explanation not dependent on perturbations. For the CNN, we additionally use **Grad-CAM** (Section 13 of the notebook) to contrast gradient-based saliency with occlusion-based explanations.
 
 Our results show that:
 - **CNNs** produce meaningful spatial saliency due to convolutional receptive fields.  
 - **Non-spatial models** (KNN, NB, DecisionTree, MLP) produce *feature sensitivity* rather than true visual attention.  
+- The **Naive Bayes** map mostly highlights the blank border: those pixels have almost zero variance, so they dominate its log-likelihood. Naive Bayes relies on where ink is *absent*.  
+- **CNN** maps often highlight empty space next to the digit: a white patch adds ink there, and extra ink would change the answer (e.g. closing the open top of a 4 makes a 9).  
+- The cohort "CNN Right, At Least One Other Wrong" requires only **one** other model to fail (often Naive Bayes).  
 
 This highlights both the usefulness and limitations of occlusion sensitivity in XAI.
 
